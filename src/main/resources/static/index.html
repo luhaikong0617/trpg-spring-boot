@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark">
+  <title>跑团 · 守秘人</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='25' font-size='25'>🎲</text></svg>" />
+  <link rel="stylesheet" href="/styles.css?v=20251213g" />
+</head>
+<body>
+  <div class="landing" id="landing" hidden>
+    <img class="landing-art" id="landingArt" alt="" />
+    <div class="landing-veil"></div>
+    <div class="landing-inner">
+      <div class="landing-head">
+        <p class="landing-kicker" id="landingKicker">刻乃滨 · 学园都市</p>
+        <h1 class="landing-title" id="landingTitle">纯正的学园都市</h1>
+        <p class="landing-sub" id="landingSub">蚀能者世界 · 刻乃滨</p>
+        <p class="landing-brief" id="landingBrief"></p>
+        <p class="landing-meta" id="landingMeta"></p>
+      </div>
+      <div class="landing-acts">
+        <button class="btn primary landing-btn" id="landingNew" type="button">新的世界线</button>
+        <button class="btn landing-btn" id="landingContinue" type="button">继续上次的世界线</button>
+        <button class="btn landing-btn" id="landingSaves" type="button">读取存档</button>
+        <button class="btn ghost landing-btn landing-btn-sm" id="landingSettings" type="button">设置</button>
+      </div>
+    </div>
+    <p class="landing-tip" id="landingTip">点「新的世界线」开始，或按 Esc 直接进入</p>
+  </div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">◆</span>
+        <div class="brand-text">
+          <strong>跑团 · 守秘人</strong>
+          <small id="brandSub">Call of Cthulhu · 7th Edition</small>
+        </div>
+      </div>
+
+      <div class="topbar-mid">
+        <select id="moduleSelect" class="select" title="选择剧本"></select>
+        <input id="sessionTitle" class="title-input" value="新的调查" spellcheck="false" title="本次记录名" />
+      </div>
+
+      <div class="topbar-right">
+        <span class="status" id="statusChip"><i></i><span id="statusText">检测中</span></span>
+        <button class="btn ghost" id="btnScenarios">剧本</button>
+        <button class="btn ghost" id="btnPeople">人物</button>
+        <button class="btn ghost" id="btnAllies">伙伴</button>
+        <button class="btn ghost" id="btnFactions">势力</button>
+        <button class="btn ghost" id="btnSkills">技能</button>
+        <button class="btn ghost" id="btnBag">行囊</button>
+        <button class="btn ghost" id="btnShop">商店</button>
+        <button class="btn ghost" id="btnWiki">图鉴</button>
+        <button class="btn ghost" id="btnSaves">存档</button>
+        <button class="btn ghost" id="btnExport">导出</button>
+        <button class="btn ghost" id="btnSettings">设置</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <aside class="panel sheet-panel">
+        <div class="panel-head">
+          <h2 id="sheetTitle">调查员</h2>
+          <button class="btn tiny ghost" id="btnIdentity" title="查看角色档案 / 编辑角色卡">角色</button>
+          <button class="btn tiny" id="btnReroll" title="重新投属性并生成角色">重投</button>
+        </div>
+        <div class="panel-body" id="sheetBody"></div>
+      </aside>
+
+      <section class="panel chronicle">
+        <div class="chapter" id="chapter">
+          <span class="chapter-title" id="chapterTitle">序章</span>
+          <span class="chapter-sub" id="chapterSub"></span>
+        </div>
+        <div class="log" id="log"></div>
+        <form class="composer" id="composer" autocomplete="off">
+          <div class="composer-tools" id="optionsBar" hidden></div>
+          <div class="composer-tools">
+            <button type="button" class="chip" data-quick="我环顾四周，仔细看看这里。">环顾四周</button>
+            <button type="button" class="chip" data-quick="我试着和对方搭话，语气尽量自然。">搭话</button>
+            <button type="button" class="chip" data-quick="我压低身体，悄悄跟过去。">潜行跟进</button>
+            <button type="button" class="chip" data-quick="我原地不动，先听完这段声音。">静听</button>
+          </div>
+          <div class="composer-row">
+            <textarea id="input" rows="2" placeholder="你要做什么？（Enter 发送 · Shift+Enter 换行）"></textarea>
+            <button class="btn send" id="btnSend" type="submit">行动</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="panel side-panel" id="sidePanel">
+        <div class="panel-head">
+          <h2>记录</h2>
+          <span class="hint" id="sideHint"></span>
+          <button class="btn tiny ghost" id="btnChapters" title="按场景回放这一场">章节</button>
+        </div>
+        <div class="panel-body">
+          <section class="side-block" id="nowBlock">
+            <h3>此刻 <button class="btn tiny ghost" id="btnPlan">安排明天</button></h3>
+            <div class="now-hud" id="nowHud"></div>
+          </section>
+
+          <section class="side-block" id="agendaBlock">
+            <h3>日程</h3>
+            <div class="agenda" id="agenda"></div>
+          </section>
+
+          <section class="side-block" id="planBlock" hidden>
+            <h3>明天的安排</h3>
+            <div class="plan-box" id="planBox"></div>
+          </section>
+
+          <section class="side-block" id="affilBlock" hidden>
+            <h3>所属势力</h3>
+            <div class="affil-box" id="affilBox"></div>
+          </section>
+
+          <section class="side-block" id="memoryBlock" hidden>
+            <h3>前情提要 <span class="memory-tier" id="memoryTier"></span><button class="btn tiny ghost" id="btnMemory" title="现在就整理一次">整理</button></h3>
+            <div class="memory-box" id="memoryBox"></div>
+          </section>
+
+          <section class="side-block" id="castBlock" hidden>
+            <h3>出场</h3>
+            <div class="stage-cast" id="stageCast"></div>
+          </section>
+
+          <section class="side-block" id="diceBlock">
+            <h3>骰子</h3>
+            <div class="dice-tools">
+              <button class="btn tiny" data-roll="1d100">1d100</button>
+              <button class="btn tiny" data-roll="1d20">1d20</button>
+              <button class="btn tiny" data-roll="1d6">1d6</button>
+              <button class="btn tiny" data-roll="2d6">2d6</button>
+            </div>
+            <ul class="dice-list" id="diceList"></ul>
+          </section>
+
+          <section class="side-block" id="sceneBlock">
+            <h3>场景</h3>
+            <div id="sceneInfo" class="scene-info"></div>
+          </section>
+
+          <section class="side-block">
+            <h3>状态</h3>
+            <div class="vitals" id="vitals"></div>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 设置 -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <header class="modal-head">
+        <h2 id="settingsTitle">接入模型</h2>
+        <button class="btn tiny" data-close="settingsModal">关闭</button>
+      </header>
+      <div class="modal-body">
+        <p class="muted small">
+          支持任何 OpenAI 兼容端点。DSH / DeepSeek 的默认端点是 <code>https://api.deepseek.com/v1</code>；
+          如果你在本机跑了 DSH 的网关，把地址填成它监听的地址即可。Key 只保存在本机 <code>data/config.json</code>，不会下发到浏览器。
+        </p>
+        <label class="field">
+          <span>Base URL</span>
+          <input id="cfgBaseURL" type="text" spellcheck="false" placeholder="https://api.deepseek.com/v1" />
+        </label>
+        <label class="field">
+          <span>API Key</span>
+          <input id="cfgApiKey" type="password" spellcheck="false" placeholder="留空表示保持原值" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>模型</span>
+            <input id="cfgModel" type="text" spellcheck="false" placeholder="deepseek-chat" />
+          </label>
+          <label class="field">
+            <span>温度 <b id="cfgTempVal">0.85</b></span>
+            <input id="cfgTemp" type="range" min="0" max="1.3" step="0.05" />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="btn ghost" id="btnTest">测试连接</button>
+          <button class="btn primary" id="btnSaveConfig">保存</button>
+        </div>
+        <p class="test-result" id="testResult" hidden></p>
+        <div class="field-row">
+          <label class="field">
+            <span>界面主题</span>
+            <select id="themePick">
+              <option value="archive">档案室（深色）</option>
+              <option value="festival">学园祭（明亮）</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>音效</span>
+            <span class="field-inline">
+              <input id="sfxToggle" type="checkbox" checked />
+              <span class="muted small">骰子、翻页、打击声</span>
+            </span>
+          </label>
+        </div>
+        <p class="muted small">
+          启动前也可以直接用环境变量，优先级高于这里的设置：
+          <code>DEEPSEEK_API_KEY</code> / <code>DEEPSEEK_BASE_URL</code> / <code>DSH_MODEL</code>。
+        </p>
+        <p class="muted small">界面版本 <b id="appVersion">—</b>（看到的还是旧界面就按 Ctrl+F5 强制刷新）</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 存档 -->
+  <div class="modal-backdrop" id="savesModal" hidden>
+    <div class="modal wide saves-screen" role="dialog" aria-modal="true" aria-labelledby="savesTitle">
+      <header class="modal-head saves-head">
+        <div class="saves-hello">
+          <h2 id="savesTitle">欢迎回来，<b id="savesWho">调查员</b></h2>
+          <p class="muted small">最近剧本 · 从此进入冒险</p>
+        </div>
+        <div class="saves-head-actions">
+          <button class="btn tiny ghost" id="btnImportSave">导入存档</button>
+          <button class="btn tiny ghost" id="btnNewGame">开新团</button>
+          <button class="btn tiny primary" id="btnSaveNow">保存当前</button>
+          <button class="btn tiny ghost" id="btnSaveNew">另存新档</button>
+          <button class="btn tiny" data-close="savesModal">关闭</button>
+        </div>
+      </header>
+      <div class="modal-body">
+        <div class="save-grid" id="saveGrid"></div>
+        <input type="file" id="saveFile" accept="application/json,.json" hidden />
+      </div>
+    </div>
+  </div>
+
+  <!-- 剧本库 -->
+  <div class="modal-backdrop" id="scenarioModal" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="scenarioTitle">
+      <header class="modal-head">
+        <h2 id="scenarioTitle">剧本库</h2>
+        <button class="btn tiny" data-close="scenarioModal">关闭</button>
+      </header>
+      <div class="modal-body">
+        <p class="muted small">
+          把设定原文粘进下面的文本框就行，也可以从 <code>.txt</code> / <code>.md</code> / <code>.json</code> 文件读入。守秘人会按标题自动分节，只在用到时挑选相关段落。
+        </p>
+        <ul class="save-list" id="scenarioList"></ul>
+
+        <div class="scenario-form">
+          <h3 id="scFormTitle">导入剧本</h3>
+          <div class="field-row">
+            <label class="field">
+              <span>标题</span>
+              <input id="scTitle" type="text" spellcheck="false" placeholder="纯正的学园都市" />
+            </label>
+            <label class="field">
+              <span>副标题</span>
+              <input id="scSubtitle" type="text" spellcheck="false" placeholder="蚀能者世界 · 刻乃滨" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>规则系统</span>
+              <select id="scSystem" class="select">
+                <option value="academy">蚀能者（学院都市）</option>
+                <option value="coc">调查员（克苏鲁）</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>标签</span>
+              <input id="scTags" type="text" spellcheck="false" placeholder="学园 异能 群像" />
+            </label>
+          </div>
+          <div class="field">
+            <span>封面 <small class="muted">存档卡片上显示，可留空</small></span>
+            <div class="cover-pick">
+              <div class="cover-preview" id="scCoverPreview">未设置</div>
+              <button class="btn tiny" id="btnScCover" type="button">上传封面</button>
+            </div>
+          </div>
+          <label class="field">
+            <span>开场白 <small class="muted">玩家进游戏时看到的第一段文字</small></span>
+            <textarea id="scIntro" rows="3" placeholder="十一月，刻乃滨。海雾从相模湾漫上来……"></textarea>
+          </label>
+          <label class="field">
+            <span>简介</span>
+            <textarea id="scBrief" rows="2" placeholder="一句话把玩家扔进故事里。"></textarea>
+          </label>
+          <label class="field">
+            <span>设定正文</span>
+            <textarea id="scText" rows="12" spellcheck="false" placeholder="直接粘贴世界观、势力、人物、事件……"></textarea>
+          </label>
+          <label class="field">
+            <span>人物表 <small class="muted">每行一位：名字｜组织｜身份｜评级｜天赋蚀能｜备注</small></span>
+            <textarea id="scChars" rows="4" spellcheck="false" placeholder="清水五十环｜对策厅第一镇压队｜副队长｜B+｜矢量｜怕麻烦的老油条"></textarea>
+          </label>
+          <div class="modal-actions">
+            <button class="btn ghost" id="btnScImport">从文件读入</button>
+            <button class="btn ghost" id="btnScReset">清空表单</button>
+            <button class="btn primary" id="btnScSave">保存剧本</button>
+          </div>
+          <input type="file" id="scFile" accept=".txt,.md,.json,text/plain" hidden />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 人物详情 -->
+  <div class="modal-backdrop" id="personModal" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="personDetailTitle">
+      <header class="modal-head">
+        <h2 id="personDetailTitle">人物</h2>
+        <div class="modal-actions">
+          <button class="btn tiny" id="btnNpcEdit" type="button">改资料</button>
+          <button class="btn tiny" data-close="personModal">关闭</button>
+        </div>
+      </header>
+      <div class="modal-body" id="personDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- 伙伴：按好感筛出来的人 -->
+  <div class="modal-backdrop" id="allyModal" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="allyModalTitle">
+      <header class="modal-head">
+        <h2 id="allyModalTitle">伙伴</h2>
+        <div class="modal-actions">
+          <label class="ally-filter">
+            <span class="muted small">好感 ≥ 40</span>
+            <span class="muted small" id="allyCount"></span>
+          </label>
+          <button class="btn tiny" data-close="allyModal">关闭</button>
+        </div>
+      </header>
+      <div class="modal-body ally-body">
+        <div class="ally-grid" id="allyGrid"></div>
+        <div class="ally-detail" id="allyDetail">
+          <p class="hint-text">点左边的卡，资料就显示在这里。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 关系网 -->
+  <div class="modal-backdrop" id="graphModal" hidden>
+    <div class="modal graph-modal" role="dialog" aria-modal="true" aria-labelledby="graphTitle">
+      <header class="modal-head">
+        <h2 id="graphTitle">关系网</h2>
+        <div class="modal-actions">
+          <input id="graphPick" class="graph-pick" list="graphPeople" placeholder="换一个人作中心…" />
+          <datalist id="graphPeople"></datalist>
+          <button class="btn small ghost" type="button" data-close-graph>关闭</button>
+        </div>
+      </header>
+      <div class="modal-body graph-body">
+        <div class="graph-stage" id="graphStage"></div>
+        <aside class="graph-side" id="graphSide"></aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- 正文词条浮卡 -->
+  <div class="term-pop" id="termPop" hidden></div>
+
+  <!-- 看大图 -->
+  <div class="lightbox" id="lightbox" hidden>
+    <img id="lightboxImg" alt="" />
+    <p class="lightbox-hint" id="lightboxHint" hidden></p>
+    <button class="btn primary" type="button" id="btnLightboxUpload" hidden>重新上传这张原图</button>
+    <button class="lightbox-close" type="button" data-close-lightbox aria-label="关闭">×</button>
+  </div>
+
+  <!-- 安排明天 -->
+  <div class="modal-backdrop" id="planModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+      <header class="modal-head">
+        <h2 id="planTitle">安排明天</h2>
+        <button class="btn tiny" data-close="planModal">关闭</button>
+      </header>
+      <div class="modal-body">
+        <p class="muted small" id="planHint">选一件事做一整天，第二天开头结算：练技能、挣钱、约人、查线索。</p>
+        <div class="plan-list" id="planList">
+          <button class="plan-item" type="button" data-plan="train">
+            <b>训练</b><span>一门技能 +2，经验 +20</span><em>在训练场泡一天</em>
+          </button>
+          <button class="plan-item" type="button" data-plan="work">
+            <b>打工</b><span>+800 円，经验 +10</span><em>便利店的夜班</em>
+          </button>
+          <button class="plan-item" type="button" data-plan="date">
+            <b>见人</b><span>好感 +6（挑一位）</span><em>约一个你在意的人</em>
+          </button>
+          <button class="plan-item" type="button" data-plan="hunt">
+            <b>查线索</b><span>经验 +15，随机一条情报</span><em>去蚀域边缘蹲点</em>
+          </button>
+        </div>
+        <label class="field" id="planSkillField">
+          <span>练哪一门</span>
+          <select id="planSkill"></select>
+        </label>
+        <label class="field" id="planWhoField" hidden>
+          <span>见谁</span>
+          <select id="planWho"></select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 章节回放 -->
+  <div class="modal-backdrop" id="chapterModal" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="chapterTitle">
+      <header class="modal-head">
+        <h2 id="chapterTitle">章节回放</h2>
+        <button class="btn tiny" data-close="chapterModal">关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="chapter-list" id="chapterList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图鉴 -->
+  <div class="modal-backdrop" id="wikiModal" hidden>
+    <div class="modal wide wiki-modal" role="dialog" aria-modal="true" aria-labelledby="wikiTitle">
+      <header class="modal-head">
+        <h2 id="wikiTitle">图鉴</h2>
+        <div class="head-tools">
+          <input class="txt" id="wikiSearch" placeholder="搜词条…" />
+          <button class="btn tiny" data-close="wikiModal">关闭</button>
+        </div>
+      </header>
+      <div class="modal-body wiki-body">
+        <aside class="wiki-cats" id="wikiCats"></aside>
+        <div class="wiki-list" id="wikiList"></div>
+        <section class="wiki-detail" id="wikiDetail"></section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增 / 编辑人物 -->
+  <div class="modal-backdrop" id="personFormModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="personFormTitle">
+      <header class="modal-head">
+        <h2 id="personFormTitle">新增人物</h2>
+        <button class="btn tiny" data-close="personFormModal">关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="identity-paste">
+          <label for="pfLine">一句话描述，点「认一认」自动填</label>
+          <textarea id="pfLine" rows="3" placeholder="清水五十环｜对策厅第一镇压队｜副队长｜B+｜矢量｜怕麻烦的老油条，刀比话快"></textarea>
+          <div class="modal-actions">
+            <button class="btn small" id="btnPersonParse" type="button">认一认</button>
+            <span class="muted small" id="pfHint">也可以直接用竖线分段：名字｜组织｜身份｜评级｜天赋｜备注</span>
+          </div>
+        </div>
+
+        <div class="person-form-grid">
+          <label>姓名<input id="pfName" spellcheck="false" placeholder="清水五十环" /></label>
+          <label>组织<input id="pfOrg" spellcheck="false" list="factionOptions" placeholder="内阁府特异灾害对策厅 · 执行部一队" /></label>
+          <label class="span2">从已有势力里选
+            <select id="pfOrgPick">
+              <option value="">（自己敲 / 留空 = 未编组）</option>
+            </select>
+          </label>
+          <label>身份<input id="pfRole" spellcheck="false" placeholder="副队长 / 学生 / 校长" /></label>
+          <label>评级<input id="pfRank" spellcheck="false" placeholder="B+ / A / S" /></label>
+          <label>天赋蚀能<input id="pfAbility" spellcheck="false" placeholder="矢量 / 迟刻 / 无" /></label>
+        </div>
+        <datalist id="factionOptions"></datalist>
+        <label class="id-block">性格（一两句就够，守秘人照这个演）
+          <textarea id="pfNote" rows="2" placeholder="怕麻烦的老油条，刀比话快。"></textarea>
+        </label>
+        <label class="id-block">备注（剧本原文 / 详细设定，会原样带进提示词）
+          <textarea id="pfDesc" rows="4" placeholder="45 岁，校长，前执行部关东本部长。认证 S+，实际 S+。天赋「天气术师」：……"></textarea>
+        </label>
+        <div class="id-block">
+          <span class="field-label">会自动配好的技能与随身道具</span>
+          <div class="pf-loadout" id="pfLoadout">填好组织与评级后，这里会显示推导结果。</div>
+        </div>
+        <label class="id-block">初始好感度 <b id="pfAffVal">20</b>
+          <input id="pfAff" type="range" min="0" max="100" value="20" />
+        </label>
+
+        <label class="id-block">关系类型
+          <select id="pfRel">
+            <option value="">自动（按组织与评级猜）</option>
+            <option value="friend">挚友</option>
+            <option value="lover">恋人（需要暧昧互动，60 起）</option>
+            <option value="mentor">师徒 / 上下级</option>
+            <option value="rival">亦敌亦友</option>
+          </select>
+        </label>
+
+        <label class="id-block">好感敏感度
+          <select id="pfSens">
+            <option value="">自动（按性格判断）</option>
+            <option value="cold">不易亲近（好话只吃一半）</option>
+            <option value="proud">嘴硬心软（涨得慢、掉得快）</option>
+            <option value="warm">好说话（涨得多）</option>
+            <option value="norm">寻常（不缩放）</option>
+          </select>
+        </label>
+
+        <div class="modal-actions">
+          <button class="btn primary" id="btnPersonSave" type="button">保存</button>
+          <span class="muted small">保存后会按组织、身份、评级自动配一套技能与随身道具。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 势力 -->
+  <div class="modal-backdrop" id="factionModal" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="factionModalTitle">
+      <header class="modal-head">
+        <h2 id="factionModalTitle">势力</h2>
+        <div class="modal-actions">
+          <span class="muted small" id="factionWho"></span>
+          <button class="btn tiny" data-close="factionModal">关闭</button>
+        </div>
+      </header>
+      <div class="modal-body">
+        <div class="faction-layout">
+          <div class="faction-list" id="factionList"></div>
+          <div class="faction-main">
+            <h3 id="factionTitle">—</h3>
+            <div id="factionBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 人物质册 -->
+  <div class="modal-backdrop" id="peopleModal" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="peopleTitle">
+      <header class="modal-head">
+        <h2 id="peopleTitle">人物质册</h2>
+        <div class="modal-actions">
+          <button class="btn tiny ghost" id="btnPeopleGraph" type="button">看关系网</button>
+          <button class="btn tiny" data-close="peopleModal">关闭</button>
+        </div>
+      </header>
+      <div class="modal-body people-body">
+        <div class="modal-actions">
+          <button class="btn primary" id="btnAddPerson">新增人物</button>
+          <span class="muted small">点头像可以上传立绘；拖动滑条改好感度，守秘人会照着演。点一张卡，资料显示在右边。</span>
+        </div>
+        <div class="people-split">
+          <div class="people-grid" id="peopleGrid"></div>
+          <aside class="ally-detail people-detail" id="peopleDetail">
+            <p class="empty muted">点左边的卡，资料就显示在这里。</p>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 技能与蚀能 -->
+  <div class="modal-backdrop" id="skillModal" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="skillTitle">
+      <header class="modal-head">
+        <h2 id="skillTitle">技能与蚀能</h2>
+        <button class="btn tiny" data-close="skillModal">关闭</button>
+      </header>
+      <div class="modal-body" id="skillBody"></div>
+    </div>
+  </div>
+
+  <!-- 行囊 / 装备 / 商店 -->
+  <div class="modal-backdrop" id="bagModal" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
+      <header class="modal-head">
+        <h2 id="bagTitle">行囊与装备</h2>
+        <button class="btn tiny" data-close="bagModal">关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="tabs" id="bagTabs">
+          <button class="tab active" type="button" data-bagtab="bag">背包</button>
+          <button class="tab" type="button" data-bagtab="equip">装备</button>
+          <button class="tab" type="button" data-bagtab="shop">商店</button>
+          <button class="tab" type="button" data-bagtab="craft">制造</button>
+        </div>
+        <div id="bagBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 角色档案 -->
+  <div class="modal-backdrop" id="profileModal" hidden>
+    <div class="modal wide profile-modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <header class="modal-head">
+        <h2 id="profileTitle">角色档案</h2>
+        <div class="modal-actions">
+          <button class="btn tiny" id="btnProfileEdit" type="button">编辑资料</button>
+          <button class="btn tiny" data-close="profileModal">关闭</button>
+        </div>
+      </header>
+      <div class="modal-body" id="profileBody"></div>
+    </div>
+  </div>
+
+  <!-- 角色卡 -->
+  <div class="modal-backdrop" id="identityModal" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="identityTitle">
+      <header class="modal-head">
+        <h2 id="identityTitle">角色卡</h2>
+        <button class="btn tiny" data-close="identityModal">关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="identity-paste">
+          <label for="idPaste">粘贴一段角色卡，点「解析」自动填下面各项</label>
+          <textarea id="idPaste" rows="5" placeholder="把角色的姓名、学院、天赋蚀能、背景、性格整段贴进来就行……"></textarea>
+          <div class="modal-actions">
+            <button class="btn small" id="btnIdParse" type="button">解析</button>
+            <span class="muted small" id="idParseHint"></span>
+          </div>
+        </div>
+
+        <div class="identity-grid">
+          <label>姓名<input id="idName" spellcheck="false" placeholder="名字" /></label>
+          <label>年龄<input id="idAge" type="number" min="10" max="99" /></label>
+          <label>年级 / 职业<input id="idOcc" spellcheck="false" placeholder="二年级 / 记者" /></label>
+          <label class="id-academy-only">学院<input id="idSchool" spellcheck="false" placeholder="刻乃滨第一高等学院" /></label>
+          <label class="id-academy-only">评级<input id="idRank" spellcheck="false" placeholder="C / B+ / S" /></label>
+          <label class="id-academy-only">天赋蚀能<input id="idTalent" spellcheck="false" placeholder="矢量操纵" /></label>
+        </div>
+        <label class="id-block id-academy-only" for="idTalentNote">天赋说明
+          <textarea id="idTalentNote" rows="3" placeholder="这个能力能做什么、代价是什么……"></textarea>
+        </label>
+        <label class="id-block" for="idBackground">人物背景
+          <textarea id="idBackground" rows="4" placeholder="出身、来历、为什么在这里。守秘人会照这个演。"></textarea>
+        </label>
+        <label class="id-block" for="idPersona">性格与说话方式
+          <textarea id="idPersona" rows="3" placeholder="冷静、话少、习惯用推演结果代替安慰……"></textarea>
+        </label>
+
+        <div class="identity-attrs" id="idAttrs"></div>
+
+        <div class="modal-actions">
+          <button class="btn primary" id="btnIdSave" type="button">用这张卡</button>
+          <button class="btn small" id="btnIdPreset" type="button">载入剧本默认角色</button>
+          <span class="muted small">保存后角色卡、检定目标与提示词立刻换成这个人。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="battleModal" hidden>
+    <div class="modal battle-modal" role="dialog" aria-label="战斗">
+      <div class="modal-head">
+        <h2>战斗</h2>
+        <div class="modal-actions">
+          <span class="bst-round" id="battleRound">—</span>
+          <button class="btn tiny" data-close="battleModal">离开</button>
+        </div>
+      </div>
+      <div class="modal-body battle-body">
+        <div id="battleStage">
+          <div class="bst-side">
+            <h3>敌人</h3>
+            <div class="bst-row" id="battleEnemies"></div>
+          </div>
+          <p class="bst-desc" id="battleDesc"></p>
+          <div class="bst-side">
+            <h3>我方</h3>
+            <div class="bst-row" id="battleAllies"></div>
+          </div>
+          <div class="bst-log" id="battleLog"></div>
+          <div class="bst-bar">
+            <select id="bstSkill" class="bst-skill" title="这一手用哪门技能"></select>
+            <button class="btn tiny primary" id="bstUse">出手</button>
+            <button class="btn tiny" id="bstCombo" title="和好感 75 以上的同伴一起打">合击</button>
+            <button class="btn tiny" id="bstRow" title="换到后排：少吃三成伤害，近战少三点">前排</button>
+            <select id="bstOrder" class="bst-skill" title="让同伴怎么配合你" style="max-width: 130px">
+              <option value="normal">同伴：自由</option>
+              <option value="focus">同伴：集火</option>
+              <option value="cover">同伴：掩护我</option>
+              <option value="heal">同伴：给我治疗</option>
+            </select>
+            <button class="btn tiny" id="bstDefend">防御</button>
+            <button class="btn tiny" id="bstItem">用道具</button>
+            <button class="btn tiny" id="bstRetreat">撤退</button>
+          </div>
+          <div class="bst-say">
+            <input id="battleInput" placeholder="也可以直接说你要干什么，例如「绕到它背后砍腿」" />
+            <button class="btn tiny primary" id="bstSay">执行</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="galleryModal" hidden>
+    <div class="modal wide" role="dialog" aria-label="选择立绘">
+      <div class="modal-head">
+        <h2>选择立绘</h2>
+        <div class="modal-actions">
+          <button class="btn tiny primary" id="btnGalleryUpload">上传新图</button>
+          <button class="btn tiny" data-close="galleryModal">关闭</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="hint-text">点一张图就挂到这个人身上；带名字的图正在被别人用，也可以再挑一次。</p>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="newGameModal" hidden>
+    <div class="modal" role="dialog" aria-label="开新档">
+      <div class="modal-head">
+        <h2>开新档<span class="modal-sub" id="ngTitle"></span></h2>
+        <div class="modal-actions">
+          <button class="btn tiny" data-close="newGameModal">取消</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="hint-text">这张卡从哪来？选完就开新的一场。</p>
+        <div class="ng-list">
+          <button class="ng-item" data-newgame="random" id="ngRandom">
+            <b>① 随机生成</b>
+            <span>名字、年级、天赋、性格、五项属性全部掷出来</span>
+            <em>技能会按天赋补齐一整套（含三个衍生技）</em>
+          </button>
+          <button class="ng-item" data-newgame="custom" id="ngCustom">
+            <b>② 写我自己的人设</b>
+            <span>填名字／年级／天赋／性格／背景，技能自动补全</span>
+            <em>也可以直接粘一段角色卡，自动认出各项</em>
+          </button>
+          <button class="ng-item" data-newgame="ip" id="ngIp">
+            <b>③ 借别处的能力</b>
+            <span>火影、咒术、鬼灭、JOJO、Fate、死神、一拳、我英</span>
+            <em>把别的作品里的招式翻成蚀能天赋，附三个衍生技</em>
+          </button>
+        </div>
+        <p class="hint-text" id="ngPresetLine" style="margin-top:14px">
+          或者直接用剧本默认角色：<a href="javascript:void 0" id="ngPresetLink">用剧本默认角色</a>
+        </p>
+
+        <div class="ng-panel" id="ngRandomPanel" hidden>
+          <div class="ng-preview" id="ngRandomPreview"></div>
+          <div class="modal-actions" style="justify-content:flex-start;margin-top:12px">
+            <button class="btn tiny" id="ngReroll">重新掷一次</button>
+            <button class="btn primary" id="ngRandomGo">就这张，开局</button>
+          </div>
+        </div>
+
+        <div class="ng-panel" id="ngCustomPanel" hidden>
+          <div class="ng-form">
+            <label>姓名<input id="ngName" placeholder="陆空" /></label>
+            <label>年级<input id="ngGrade" placeholder="一年级" /></label>
+            <label>学院<input id="ngSchool" placeholder="刻乃滨第一高等学院" /></label>
+            <label>天赋名<input id="ngTalent" placeholder="矢量操纵" /></label>
+          </div>
+          <label class="ng-wide">天赋效果<textarea id="ngTalentNote" rows="2" placeholder="能扭转攻击的方向与动量……"></textarea></label>
+          <label class="ng-wide">性格<textarea id="ngPersona" rows="2" placeholder="冷静、理性，相信一切现象皆有解"></textarea></label>
+          <label class="ng-wide">背景<textarea id="ngBg" rows="3" placeholder="华夏来的交换生，开学前两周才落地……"></textarea></label>
+          <label class="ng-wide">技能（一行一个；也可以只写一句描述，它会帮你起名并写详细）
+            <textarea id="ngSkills" rows="4" placeholder="近战 60&#10;索敌 65&#10;能隔空折返飞来的东西"></textarea>
+          </label>
+          <div class="ng-form">
+            <label>擅长方向
+              <select id="ngFocus">
+                <option value="战斗">战斗（近战/射击/炼身）</option>
+                <option value="演算">演算（索敌/洞察/障壁）</option>
+                <option value="支援">支援（消蚀/医疗/机械）</option>
+                <option value="人际">人际（话术/潜行/学力）</option>
+                <option value="均衡" selected>均衡</option>
+              </select>
+            </label>
+          </div>
+          <div class="ng-complete">
+            <button class="btn tiny primary" id="ngComplete">按已填内容扩写</button>
+            <span class="hint">填多少算多少：写一句能力或出身，它会据此重写天赋效果、背景、性格；只写技能也能推出属性与派生技。</span>
+          </div>
+          <div class="ng-preview" id="ngCustomPreview" hidden></div>
+          <div class="modal-actions" style="justify-content:flex-start;margin-top:12px">
+            <button class="btn tiny" id="ngCustomReset">清空</button>
+            <button class="btn primary" id="ngCustomGo">按这个人设开局</button>
+          </div>
+        </div>
+
+        <div class="ng-panel" id="ngIpPanel" hidden>
+          <div class="ng-form">
+            <label>作品
+              <select id="ngIpPick"></select>
+            </label>
+            <label>姓名<input id="ngIpName" placeholder="留空就随机" /></label>
+          </div>
+          <p class="hint-text">挑一个能力，它会变成你的「天赋蚀能」，下面三个衍生技跟着一起学会。</p>
+          <div class="ng-ip-list" id="ngIpList"></div>
+          <div class="modal-actions" style="justify-content:flex-start;margin-top:12px">
+            <button class="btn tiny" id="ngIpReroll">换一批</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="filePicker" accept="image/*" hidden />
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="/js/app.js?v=20251213g"></script>
+</body>
+</html>

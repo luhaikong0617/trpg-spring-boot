@@ -1,0 +1,6 @@
+{
+  "baseURL": "https://api.deepseek.com/v1",
+  "model": "deepseek-chat",
+  "temperature": 0.85,
+  "apiKey": "SET_VIA_DEEPSEEK_API_KEY_ENVIRONMENT_VARIABLE"
+}

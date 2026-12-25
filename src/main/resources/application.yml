@@ -1,0 +1,11 @@
+server:
+  port: 7788
+  error:
+    include-message: never
+trpg:
+  data-root: ./data
+  allowed-origins: "*"
+  default-model: deepseek-chat
+  default-base-url: https://api.deepseek.com/v1
+  chat-connect-timeout-ms: 15000
+  chat-read-timeout-ms: 120000

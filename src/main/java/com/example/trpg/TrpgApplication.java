@@ -1,0 +1,7 @@
+package com.example.trpg;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+@SpringBootApplication
+public class TrpgApplication {
+    public static void main(String[] args) { SpringApplication.run(TrpgApplication.class, args); }
+}
